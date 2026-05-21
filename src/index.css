@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes spin-fan {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes drift {
+  from { transform: translate3d(-10vw, 0, 0) rotate(0deg); }
+  to   { transform: translate3d(110vw, 0, 0) rotate(720deg); }
+}
+
+@keyframes swing {
+  0%, 100% { transform: rotateY(-55deg); }
+  50%      { transform: rotateY(55deg); }
+}
+
+@keyframes sway {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+
+@keyframes louver-tilt {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(0.15); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 1; }
+}
+
+@keyframes float-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+.fan-blades {
+  transform-origin: 100px 100px;
+  transform-box: view-box;
+  animation: spin-fan var(--fan-dur, 1s) linear infinite;
+  animation-play-state: paused;
+}
+.fan-blades.is-on { animation-play-state: running; }
+/* Free tier: stepped animation simulating ~30fps choppy render */
+.fan-blades.low-fps {
+  animation-timing-function: steps(8, end);
+}
+
+.fan-perspective {
+  perspective: 800px;
+  display: inline-block;
+}
+
+.fan-swing {
+  transform-origin: 50% 60%;
+  transform-style: preserve-3d;
+  animation: swing 9s ease-in-out infinite;
+}
+
+.louver-slat {
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+}
+.louver-slat.is-swinging {
+  animation: louver-tilt 3.2s ease-in-out infinite;
+}
+
+.wind-particle {
+  position: absolute;
+  animation: drift var(--drift-dur, 6s) linear infinite;
+  user-select: none;
+}
+
+.lcd {
+  font-family: "Share Tech Mono", ui-monospace, monospace;
+  background: linear-gradient(180deg, #0f172a 0%, #082f49 100%);
+  color: #67e8f9;
+  text-shadow: 0 0 6px rgba(103, 232, 249, 0.6);
+  border: 2px inset #0b1220;
+  border-radius: 8px;
+}
+
+.glass {
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glow-blue {
+  box-shadow: 0 0 60px -20px rgba(56, 189, 248, 0.6);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 50%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #e2e8f0;
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(56,189,248,0.18) 0%, transparent 60%),
+    radial-gradient(900px 600px at 110% 10%, rgba(34,211,238,0.12) 0%, transparent 55%),
+    radial-gradient(700px 500px at 50% 110%, rgba(16,185,129,0.10) 0%, transparent 55%),
+    #020617;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(56,189,248,0.35);
+  color: #fff;
+}

@@ -13,10 +13,10 @@ export default function AcUnit({ on, temp, swing }) {
           </clipPath>
         </defs>
 
-        {/* thân máy */}
+        {/* unit body */}
         <rect x="2" y="4" width="236" height="68" rx="10" fill="url(#ac-body)" stroke="#94a3b8" />
 
-        {/* nhãn temp LCD */}
+        {/* temp LCD */}
         <rect x="14" y="14" width="56" height="22" rx="4" fill="#0f172a" />
         <text
           x="42"
@@ -30,10 +30,10 @@ export default function AcUnit({ on, temp, swing }) {
         </text>
         <circle cx="222" cy="22" r="4" fill="#22d3ee" />
 
-        {/* khoang gió (nền tối) */}
+        {/* vent (dark background) */}
         <rect x="14" y="46" width="212" height="22" rx="3" fill="#0f172a" />
 
-        {/* lá đảo gió — animate scaleY (dày-mỏng-dày) khi swing on, tạo cảm giác tilt forward/back */}
+        {/* louver slats — animate scaleY (thick-thin-thick) when swing on, simulating forward/back tilt */}
         <g clipPath="url(#ac-vent-clip)">
           {[51, 57, 63].map((y, i) => (
             <rect
@@ -50,10 +50,10 @@ export default function AcUnit({ on, temp, swing }) {
           ))}
         </g>
 
-        {/* chân gắn tường */}
+        {/* wall mount strip */}
         <rect x="20" y="70" width="200" height="6" fill="#94a3b8" />
 
-        {/* gió bay xuống — khi swing thì các tia hơi nghiêng */}
+        {/* downward airflow */}
         <g
           style={{
             transformOrigin: '120px 80px',

@@ -16,7 +16,13 @@ const METHODS = [
   { id: 'card', label: 'Visa / Master', sub: 'International Cards', Icon: VisaMasterIcon },
 ];
 
-export default function Paywall({ open, subscribed, onClose, onSubscribe, onUnsubscribe }) {
+// Default to Pro plan when opened from feature locks (not pricing cards)
+const PRO_PLAN = { id: 'pro', name: 'Cool Breeze', price: '$9.99', period: '/month' };
+
+export default function Paywall({ open, plan, subscribed, onClose, onSubscribe, onUnsubscribe }) {
+  const activePlan = plan || PRO_PLAN;
+  const isEnterprise = activePlan.id === 'enterprise';
+
   const [step, setStep] = useState('plan'); // plan | method | qr | card
   const [method, setMethod] = useState(null);
 
@@ -67,7 +73,7 @@ export default function Paywall({ open, subscribed, onClose, onSubscribe, onUnsu
             </button>
           )}
           <div className="text-xs font-bold uppercase tracking-widest opacity-90">
-            OnlyFan Premium
+            {activePlan.name}
           </div>
           <h2 className="mt-1 text-2xl font-black md:text-3xl">
             {step === 'plan' && <>Want it cooler? <span className="inline-block animate-pulse">🌀✨</span></>}
@@ -76,7 +82,7 @@ export default function Paywall({ open, subscribed, onClose, onSubscribe, onUnsu
             {step === 'card' && 'Card payment details'}
           </h2>
           <p className="mt-1 text-sm opacity-90">
-            {step === 'plan' && "Unlock OnlyFans' full airflow power."}
+            {step === 'plan' && (isEnterprise ? 'Get a custom quote from our wind specialists.' : "Unlock OnlyFans' full airflow power.")}
             {step === 'method' && 'Pick the payment gateway you want to use.'}
             {step === 'qr' && 'Open the app, scan the QR, and confirm the transfer.'}
             {step === 'card' && 'Enter your Visa / Mastercard details.'}
@@ -86,21 +92,44 @@ export default function Paywall({ open, subscribed, onClose, onSubscribe, onUnsu
         <div className="px-6 py-6">
           {step === 'plan' && (
             <PlanStep
+              plan={activePlan}
+              isEnterprise={isEnterprise}
               subscribed={subscribed}
               onSubscribe={() => { playClick('beep'); setStep('method'); }}
               onUnsubscribe={onUnsubscribe}
             />
           )}
           {step === 'method' && <MethodStep onSelect={selectMethod} />}
-          {step === 'qr' && <QrStep method={method} onConfirm={confirmPaid} />}
-          {step === 'card' && <CardStep onConfirm={confirmPaid} />}
+          {step === 'qr' && <QrStep method={method} plan={activePlan} onConfirm={confirmPaid} />}
+          {step === 'card' && <CardStep plan={activePlan} onConfirm={confirmPaid} />}
         </div>
       </div>
     </div>
   );
 }
 
-function PlanStep({ subscribed, onSubscribe, onUnsubscribe }) {
+function PlanStep({ plan, isEnterprise, subscribed, onSubscribe, onUnsubscribe }) {
+  if (isEnterprise) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-2 text-center">
+        <div className="text-5xl">🏢</div>
+        <p className="text-sm text-slate-600">
+          Multi-region cooling, dedicated airflow architect, SOC2 compliant breeze, 99.999% uptime SLA, and custom humidity pipelines.
+        </p>
+        <p className="text-sm font-semibold text-slate-700">
+          Pricing is custom based on your airflow volume and cooling SLA requirements.
+        </p>
+        <a
+          href="mailto:breeze-sales@onlyfans-cooling.fake"
+          className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 py-4 text-base font-bold text-white shadow-lg transition hover:brightness-110 active:scale-95 text-center"
+        >
+          📧 Talk to Sales
+        </a>
+        <p className="text-[10px] text-slate-400">No real email. Parody only.</p>
+      </div>
+    );
+  }
+
   return (
     <>
       <ul className="space-y-3 text-sm text-slate-700">
@@ -135,12 +164,14 @@ function PlanStep({ subscribed, onSubscribe, onUnsubscribe }) {
       </ul>
 
       <div className="mt-5 flex items-baseline justify-center gap-1">
-        <span className="text-4xl font-black text-slate-900">$9.99</span>
-        <span className="text-slate-500">/month</span>
+        <span className="text-4xl font-black text-slate-900">{plan.price}</span>
+        <span className="text-slate-500">{plan.period}</span>
       </div>
-      <p className="mt-1 text-center text-xs text-slate-400 line-through">
-        $19.99/month — summer sale 50% off
-      </p>
+      {plan.id === 'pro' && (
+        <p className="mt-1 text-center text-xs text-slate-400 line-through">
+          $19.99/month — summer sale 50% off
+        </p>
+      )}
 
       {subscribed ? (
         <>
@@ -191,14 +222,14 @@ function MethodStep({ onSelect }) {
   );
 }
 
-function QrStep({ method }) {
+function QrStep({ method, plan }) {
   const Icon = method?.Icon;
   return (
     <div className="flex flex-col items-center">
       <div className="rounded-2xl border-4 border-slate-200 bg-white p-3 shadow-inner">
         <img
           src="/qr.png"
-          alt={`QR thanh toán ${method?.label}`}
+          alt={`${method?.label} payment QR`}
           className="h-56 w-56 object-contain"
         />
       </div>
@@ -206,7 +237,7 @@ function QrStep({ method }) {
       <div className="mt-3 flex items-center gap-2">
         {Icon && <Icon size={28} />}
         <p className="text-sm font-bold text-slate-800">
-          {method?.label} · $9.99
+          {method?.label} · {plan?.price}{plan?.period}
         </p>
       </div>
       <p className="text-xs text-slate-500">
@@ -237,7 +268,7 @@ function formatExpiry(v) {
 
 const SECRET_BYPASS = '14111998';
 
-function CardStep({ onConfirm }) {
+function CardStep({ plan, onConfirm }) {
   const [number, setNumber] = useState('');
   const [name, setName] = useState('');
   const [expiry, setExpiry] = useState('');
@@ -259,7 +290,7 @@ function CardStep({ onConfirm }) {
       onConfirm();
       return;
     }
-    // fake xử lý → từ chối
+    // fake processing → declined
     setProcessing(true);
     setTimeout(() => {
       setProcessing(false);
@@ -368,16 +399,16 @@ function CardStep({ onConfirm }) {
         {processing ? (
           <>
             <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-            Đang xử lý...
+            Processing...
           </>
         ) : (
-          <>🔒 Thanh toán $9.99</>
+          <>🔒 Pay {plan?.price}{plan?.period}</>
         )}
       </button>
 
       <p className="text-center text-[10px] text-slate-400">
-        Thông tin thẻ không được gửi đi đâu cả — chỉ là parody.
-        {last4 && ` (thẻ kết thúc bằng ${last4})`}
+        Card info isn't sent anywhere — it's parody.
+        {last4 && ` (card ending in ${last4})`}
       </p>
     </form>
   );

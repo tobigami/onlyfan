@@ -2,7 +2,7 @@ import { playClick } from '../utils/click.js';
 
 export default function FanRemote({ fan, setFan, subscribed, openPaywall }) {
   const togglePower = () => {
-    // parody: free user bật được nhưng không tắt được
+    // parody: free user can turn on but not off
     if (fan.on && !subscribed) {
       playClick('beep');
       openPaywall();

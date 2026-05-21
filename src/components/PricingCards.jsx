@@ -138,7 +138,7 @@ export default function PricingCards({ subscribed, onOpenPaywall, onClickCount }
               </ul>
 
               <button
-                onClick={() => { playClick('beep'); onOpenPaywall(); }}
+                onClick={() => { playClick('beep'); if (p.id !== 'free') onOpenPaywall(p); }}
                 disabled={p.id === 'free'}
                 className={`mt-6 w-full rounded-xl py-3 text-sm font-semibold shadow transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
                   p.highlighted

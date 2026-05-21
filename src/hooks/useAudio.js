@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 export function useAudio(src, { playing, volume = 1 } = {}) {
   const ref = useRef(null);
 
-  // tạo audio 1 lần
+  // init audio once
   useEffect(() => {
     const a = new Audio(src);
     a.loop = true;
@@ -22,7 +22,7 @@ export function useAudio(src, { playing, volume = 1 } = {}) {
     if (!a) return;
     if (playing) {
       a.play().catch(() => {
-        /* autoplay bị chặn — bỏ qua, lần click sau sẽ ok */
+        /* autoplay blocked — ignore, next user gesture will work */
       });
     } else {
       a.pause();

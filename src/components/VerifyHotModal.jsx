@@ -13,8 +13,8 @@ export default function VerifyHotModal({ open, onConfirm, onUpgrade }) {
             Please verify that you are hot 🥵
           </h2>
           <p className="mt-2 text-sm text-slate-300">
-            Để tiếp tục sử dụng dịch vụ làm mát, chúng tôi cần xác nhận bạn đang
-            <i> thực sự nóng</i>. Đây là chính sách Cooling-as-a-Service Compliance.
+            To keep using the cooling service, we need to confirm you are
+            <i> actually hot</i>. Cooling-as-a-Service compliance policy.
           </p>
         </div>
         <div className="space-y-2 px-6 py-5">
@@ -34,7 +34,7 @@ export default function VerifyHotModal({ open, onConfirm, onUpgrade }) {
             onClick={() => { playClick('beep'); onUpgrade(); }}
             className="mt-2 w-full text-center text-[11px] text-amber-300 hover:underline"
           >
-            Auto-verify with Premium → bỏ qua check này
+            Auto-verify with Premium → skip this check
           </button>
         </div>
       </div>

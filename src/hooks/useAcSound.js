@@ -19,8 +19,8 @@ function makePinkNoise(ctx, seconds = 4) {
   return buffer;
 }
 
-// Tiếng AC êm ái: pink noise lowpass thấp (cảm giác hơi lạnh thổi đều) + nhánh sub-bass siêu nhẹ
-// gợi cảm giác máy đang chạy nền, không có hum 60Hz chói.
+// Gentle AC sound: low-cutoff pink noise (steady cool airflow) + ultra-light sub-bass branch
+// suggesting a unit running in the background, without harsh 60Hz hum.
 export function useAcSound({ on, temp }) {
   const ctxRef = useRef(null);
   const nodesRef = useRef(null);
@@ -42,7 +42,7 @@ export function useAcSound({ on, temp }) {
     if (ctx.state === 'suspended') ctx.resume();
 
     if (!nodesRef.current) {
-      // --- nhánh "khí lạnh" (pink noise lowpass thấp) ---
+      // --- "cool air" branch (pink noise, low cutoff) ---
       const air = ctx.createBufferSource();
       air.buffer = makePinkNoise(ctx, 4);
       air.loop = true;
@@ -62,7 +62,7 @@ export function useAcSound({ on, temp }) {
       air.connect(airHp).connect(airLp).connect(airGain).connect(ctx.destination);
       air.start();
 
-      // --- nhánh "máy chạy nền" (pink noise lowpass cực thấp ~ rumble) ---
+      // --- "background unit" branch (pink noise, very low cutoff ~ rumble) ---
       const sub = ctx.createBufferSource();
       sub.buffer = makePinkNoise(ctx, 4);
       sub.loop = true;
@@ -78,7 +78,7 @@ export function useAcSound({ on, temp }) {
       sub.connect(subLp).connect(subGain).connect(ctx.destination);
       sub.start();
 
-      // --- LFO rất chậm modulate cutoff khí lạnh để có cảm giác "thở" ---
+      // --- very slow LFO modulating cool-air cutoff so it "breathes" ---
       const lfo = ctx.createOscillator();
       lfo.frequency.value = 0.12;
       const lfoGain = ctx.createGain();
@@ -90,10 +90,10 @@ export function useAcSound({ on, temp }) {
     }
 
     const n = nodesRef.current;
-    // temp 16..30 → intensity 1..0 (lạnh hơn = thổi mạnh hơn chút)
+    // temp 16..30 → intensity 1..0 (colder = a touch stronger airflow)
     const intensity = Math.max(0, Math.min(1, (30 - temp) / 14));
     const airVol = 0.04 + intensity * 0.07;   // 0.04 - 0.11
-    const subVol = 0.02 + intensity * 0.025;  // rất nhẹ, chỉ "có cảm giác"
+    const subVol = 0.02 + intensity * 0.025;  // very subtle, just "present"
     const lp = 500 + intensity * 350;          // 500 - 850 Hz
 
     const t = ctx.currentTime;

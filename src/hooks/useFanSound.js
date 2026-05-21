@@ -19,7 +19,7 @@ function makePinkNoise(ctx, seconds = 4) {
   return buffer;
 }
 
-// Tiếng quạt êm ái: pink noise → lowpass mềm + LFO RẤT chậm (0.15Hz) tạo cảm giác gió tự nhiên.
+// Gentle fan sound: pink noise → soft lowpass + very slow LFO (0.15Hz) for natural-feeling breeze.
 export function useFanSound({ on, speed }) {
   const ctxRef = useRef(null);
   const nodesRef = useRef(null);
@@ -52,7 +52,7 @@ export function useFanSound({ on, speed }) {
       lp.frequency.value = 700;
       lp.Q.value = 0.3;
 
-      // LFO rất chậm để gió "thở" nhẹ, không thành nhịp ù
+      // Very slow LFO so the breeze "breathes" without becoming a rhythmic hum
       const lfo = ctx.createOscillator();
       lfo.frequency.value = 0.15;
       const lfoGain = ctx.createGain();

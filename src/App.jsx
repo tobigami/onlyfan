@@ -34,6 +34,7 @@ export default function App() {
     () => typeof localStorage !== 'undefined' && localStorage.getItem(SUB_KEY) === '1'
   );
   const [showPaywall, setShowPaywall] = useState(false);
+  const [paywallPlan, setPaywallPlan] = useState(null);
   const [showVerify, setShowVerify] = useState(false);
   const [maxBreeze, setMaxBreeze] = useState(false);
   const verifiedRef = useRef(false);
@@ -59,7 +60,7 @@ export default function App() {
     }
   }, [subscribed]);
 
-  // Trigger verify popup ~10s sau khi free user bật quạt (parody Cooling Compliance Check)
+  // Trigger verify popup ~10s after a free user turns the fan on (parody Cooling Compliance Check)
   useEffect(() => {
     if (!fan.on || subscribed || verifiedRef.current) return;
     const t = setTimeout(() => setShowVerify(true), 10000);
@@ -69,7 +70,10 @@ export default function App() {
   useFanSound({ on: fan.on && !fan.silent, speed: fan.speed });
   useAcSound({ on: ac.on && !ac.silent, temp: ac.temp });
 
-  const openPaywall = useCallback(() => setShowPaywall(true), []);
+  const openPaywall = useCallback((plan = null) => {
+    setPaywallPlan(plan);
+    setShowPaywall(true);
+  }, []);
   const anythingOn = fan.on || ac.on;
 
   // Konami code → unlock everything
@@ -160,6 +164,7 @@ export default function App() {
 
       <Paywall
         open={showPaywall}
+        plan={paywallPlan}
         subscribed={subscribed}
         onClose={() => setShowPaywall(false)}
         onSubscribe={() => { setSubscribed(true); setShowPaywall(false); }}

@@ -44,7 +44,7 @@ export function playClick(variant = 'click') {
     return;
   }
 
-  // 'click' — tick ngắn (mix oscillator + noise burst rất ngắn)
+  // 'click' — short tick
   const osc = c.createOscillator();
   osc.type = 'triangle';
   osc.frequency.value = 2200;

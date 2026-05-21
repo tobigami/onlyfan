@@ -1,5 +1,5 @@
-// Inline SVG logos cho các phương thức thanh toán phổ biến ở VN.
-// Style theo brand color thật, không phụ thuộc CDN ngoài.
+// Inline SVG logos for common VN payment gateways.
+// Brand-colored, no external CDN dependency.
 
 export function MomoIcon({ size = 40 }) {
   return (
